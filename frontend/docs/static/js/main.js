@@ -91,3 +91,74 @@ function showToast(msg) {
 
   elements.forEach(function (el) { observer.observe(el); });
 })();
+
+/* ── Peekaboo Image Scroll Reveal ── */
+(function () {
+  var peekabooImage = document.getElementById('peekaboo-image');
+  if (!peekabooImage) return;
+
+  // Create observer for scroll-triggered reveal
+  var peekabooObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        // Add delay for smoother reveal after main image is visible
+        setTimeout(function () {
+          peekabooImage.classList.add('visible');
+        }, 600);
+        peekabooObserver.unobserve(entry.target);
+      }
+    });
+  }, { 
+    threshold: 0.3,
+    rootMargin: '0px 0px -100px 0px'
+  });
+
+  // Also add hover effect for desktop
+  var heroImagesContainer = document.querySelector('.hero-images-container');
+  if (heroImagesContainer && window.innerWidth >= 768) {
+    heroImagesContainer.addEventListener('mouseenter', function () {
+      peekabooImage.classList.add('visible');
+    });
+  }
+
+  peekabooObserver.observe(peekabooImage);
+})();
+
+/* ── Package Card Hover Enhancement ── */
+(function () {
+  var packageCards = document.querySelectorAll('.package-card');
+  packageCards.forEach(function (card) {
+    card.addEventListener('mouseenter', function () {
+      // Add subtle animation on hover
+      this.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+    });
+  });
+})();
+
+/* ── Lazy Loading for Images ── */
+(function () {
+  if ('loading' in HTMLImageElement.prototype) {
+    // Browser supports native lazy loading
+    var lazyImages = document.querySelectorAll('img[loading="lazy"]');
+    lazyImages.forEach(function (img) {
+      img.src = img.src;
+    });
+  } else {
+    // Fallback for older browsers
+    var lazyImageObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var lazyImage = entry.target;
+          lazyImage.src = lazyImage.dataset.src || lazyImage.src;
+          lazyImage.classList.remove('lazy');
+          lazyImageObserver.unobserve(lazyImage);
+        }
+      });
+    });
+
+    var lazyImages = document.querySelectorAll('img[loading="lazy"]');
+    lazyImages.forEach(function (img) {
+      lazyImageObserver.observe(img);
+    });
+  }
+})();
